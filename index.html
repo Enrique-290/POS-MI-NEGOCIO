@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Negocio - Gestión Integral</title>
+    <link href="https://fonts.googleapis.com/css2?family=Coda&family=Hedvig+Letters+Sans&family=Jersey+15&family=Jersey+20+Charted&family=Liter&family=Luckiest+Guy&family=Oranienbaum&family=Press+Start+2P&family=Quattrocento+Sans&family=Sorts+Mill+Goudy&family=Unna&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdmirror.com/npm/mathjax@3.2.2/es5/tex-svg.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2d5a3d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Mi Negocio">
+    <style>
+        :root {
+            --primary-color: #2d5a3d;
+            --secondary-color: #1e3a2a;
+            --accent-color: #4a7c59;
+            --light-bg: #f8f9fa;
+            --dark-text: #1a1a1a;
+            --light-text: #6b7280;
+        }
+        
+        body {
+            font-family: 'Oranienbaum', serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+        }
+        
+        .header-title {
+            font-family: 'Sorts Mill Goudy', serif;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-item {
+            transition: all 0.2s ease;
+            border-radius: 8px;
+            margin: 4px 8px;
+        }
+        
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(45, 90, 61, 0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .cart-item {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 0;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .low-stock {
+            background-color: #fef3c7;
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .out-of-stock {
+            background-color: #fee2e2;
+            border-left: 4px solid #ef4444;
+            opacity: 0.6;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                z-index: 100;
+                width: 280px;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Mobile Menu Toggle -->
+    <button id="mobile-menu-toggle" class="md:hidden fixed top-4 left-4 z-50 bg-white p-2 rounded-lg shadow-lg">
+        <i class="fas fa-bars text-gray-700"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar fixed left-0 top-0 w-64 h-full text-white p-4 z-40">
+        <div class="mb-8 mt-12 md:mt-0">
+            <h1 class="text-2xl font-bold header-title text-center">Mi Negocio</h1>
+            <p class="text-sm text-center opacity-80">Gestión Integral</p>
+        </div>
+        
+        <nav class="space-y-2">
+            <a href="#" class="sidebar-item active flex items-center p-3 text-white" data-section="dashboard">
+                <i class="fas fa-tachometer-alt mr-3 w-5"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="sidebar-item flex items-center p-3 text-white" data-section="products">
+                <i class="fas fa-boxes mr-3 w-5"></i>
+                <span>Productos</span>
+            </a>
+            <a href="#" class="sidebar-item flex items-center p-3 text-white" data-section="sales">
+                <i class="fas fa-shopping-cart mr-3 w-5"></i>
+                <span>Ventas</span>
+            </a>
+            <a href="#" class="sidebar-item flex items-center p-3 text-white" data-section="reports">
+                <i class="fas fa-chart-bar mr-3 w-5"></i>
+                <span>Reportes</span>
+            </a>
+            <a href="#" class="sidebar-item flex items-center p-3 text-white" data-section="customers">
+                <i class="fas fa-users mr-3 w-5"></i>
+                <span>Clientes</span>
+            </a>
+            <a href="#" class="sidebar-item flex items-center p-3 text-white" data-section="settings">
+                <i class="fas fa-cog mr-3 w-5"></i>
+                <span>Configuración</span>
+            </a>
+        </nav>
+        
+        <div class="absolute bottom-4 left-4 right-4">
+            <div class="bg-white bg-opacity-10 rounded-lg p-3 text-center">
+                <p class="text-xs opacity-80">Versión 1.0</p>
+                <p class="text-xs">Web App PWA</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content md:ml-64 min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm p-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 id="section-title" class="text-3xl font-bold text-gray-800 header-title">Dashboard</h2>
+                    <p id="section-subtitle" class="text-gray-600">Resumen general de tu negocio</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="export-btn" class="btn-secondary">
+                        <i class="fas fa-download mr-2"></i>Exportar
+                    </button>
+                    <button id="add-new-btn" class="btn-primary">
+                        <i class="fas fa-plus mr-2"></i>Agregar Nuevo
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Sections -->
+        <main class="p-6">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Productos</p>
+                                <p id="total-products" class="text-3xl font-bold text-gray-800">0</p>
+                            </div>
+                            <i class="fas fa-boxes text-4xl text-blue-500"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Total Ventas</p>
+                                <p id="total-sales" class="text-3xl font-bold text-gray-800">$0</p>
+                            </div>
+                            <i class="fas fa-dollar-sign text-4xl text-green-500"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Clientes</p>
+                                <p id="total-customers" class="text-3xl font-bold text-gray-800">0</p>
+                            </div>
+                            <i class="fas fa-users text-4xl text-purple-500"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card card p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Stock Bajo</p>
+                                <p id="low-stock" class="text-3xl font-bold text-orange-500">0</p>
+                            </div>
+                            <i class="fas fa-exclamation-triangle text-4xl text-orange-500"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold mb-4">Ventas Recientes</h3>
+                        <div id="recent-sales" class="space-y-3">
+                            <!-- Recent sales will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold mb-4">Productos con Stock Bajo</h3>
+                        <div id="low-stock-products" class="space-y-3">
+                            <!-- Low stock products will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div id="products" class="section">
+                <div class="mb-6 flex justify-between items-center">
+                    <div class="flex space-x-4">
+                        <input type="text" id="product-search" placeholder="Buscar productos..." 
+                               class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select id="category-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Todas las categorías</option>
+                            <option value="electronica">Electrónica</option>
+                            <option value="ropa">Ropa</option>
+                            <option value="alimentos">Alimentos</option>
+                            <option value="hogar">Hogar</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="products-grid" class="product-grid">
+                    <!-- Products will be populated here -->
+                </div>
+            </div>
+
+            <!-- Sales Section -->
+            <div id="sales" class="section">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="card p-6">
+                            <h3 class="text-xl font-bold mb-4">Punto de Venta</h3>
+                            <div class="mb-4">
+                                <input type="text" id="sale-product-search" placeholder="Buscar producto..." 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div id="sale-products-list" class="space-y-2 max-h-96 overflow-y-auto">
+                                <!-- Products for sale will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="card p-6">
+                            <h3 class="text-xl font-bold mb-4">Carrito de Compras</h3>
+                            <div id="cart-items" class="space-y-2 mb-4 max-h-64 overflow-y-auto">
+                                <p class="text-gray-500 text-center py-8">No hay productos en el carrito</p>
+                            </div>
+                            <div class="border-t pt-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-semibold">Subtotal:</span>
+                                    <span id="cart-subtotal">$0.00</span>
+                                </div>
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="font-semibold">IVA (16%):</span>
+                                    <span id="cart-tax">$0.00</span>
+                                </div>
+                                <div class="flex justify-between items-center text-xl font-bold border-t pt-2">
+                                    <span>Total:</span>
+                                    <span id="cart-total">$0.00</span>
+                                </div>
+                                <button id="checkout-btn" class="btn-primary w-full mt-4" disabled>
+                                    <i class="fas fa-cash-register mr-2"></i>Completar Venta
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="section">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold mb-4">Ventas por Día</h3>
+                        <div id="sales-chart" style="height: 300px;"></div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold mb-4">Productos Más Vendidos</h3>
+                        <div id="products-chart" style="height: 300px;"></div>
+                    </div>
+                </div>
+                
+                <div class="card p-6 mt-6">
+                    <h3 class="text-xl font-bold mb-4">Resumen de Ventas</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="text-center p-4 bg-blue-50 rounded-lg">
+                            <p class="text-2xl font-bold text-blue-600" id="total-revenue">$0</p>
+                            <p class="text-sm text-gray-600">Ingresos Totales</p>
+                        </div>
+                        <div class="text-center p-4 bg-green-50 rounded-lg">
+                            <p class="text-2xl font-bold text-green-600" id="total-transactions">0</p>
+                            <p class="text-sm text-gray-600">Transacciones</p>
+                        </div>
+                        <div class="text-center p-4 bg-purple-50 rounded-lg">
+                            <p class="text-2xl font-bold text-purple-600" id="avg-transaction">$0</p>
+                            <p class="text-sm text-gray-600">Promedio por Venta</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Section -->
+            <div id="customers" class="section">
+                <div class="card p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold">Gestión de Clientes</h3>
+                        <button id="add-customer-btn" class="btn-primary">
+                            <i class="fas fa-plus mr-2"></i>Nuevo Cliente
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <input type="text" id="customer-search" placeholder="Buscar clientes..." 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-2">Nombre</th>
+                                    <th class="text-left py-2">Email</th>
+                                    <th class="text-left py-2">Teléfono</th>
+                                    <th class="text-left py-2">Compras</th>
+                                    <th class="text-left py-2">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-table">
+                                <!-- Customers will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="section">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold mb-4">Configuración General</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nombre del Negocio</label>
+                                <input type="text" id="business-name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Impuesto (%)</label>
+                                <input type="number" id="tax-rate" value="16" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Moneda</label>
+                                <select id="currency" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="USD">USD ($)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                    <option value="MXN">MXN ($)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="save-settings" class="btn-primary mt-6">Guardar Configuración</button>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold mb-4">Respaldo de Datos</h3>
+                        <p class="text-gray-600 mb-4">Exporta o importa todos los datos de tu negocio.</p>
+                        <div class="space-y-3">
+                            <button id="export-data" class="btn-secondary w-full">
+                                <i class="fas fa-download mr-2"></i>Exportar Datos
+                            </button>
+                            <button id="import-data" class="btn-secondary w-full">
+                                <i class="fas fa-upload mr-2"></i>Importar Datos
+                            </button>
+                            <input type="file" id="import-file" accept=".json" style="display: none;">
+                            <button id="clear-data" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 w-full">
+                                <i class="fas fa-trash mr-2"></i>Limpiar Todos los Datos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Product Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Agregar Producto</h3>
+                <button id="close-product-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="product-form">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre del Producto</label>
+                        <input type="text" id="product-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Categoría</label>
+                        <select id="product-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Seleccionar categoría</option>
+                            <option value="electronica">Electrónica</option>
+                            <option value="ropa">Ropa</option>
+                            <option value="alimentos">Alimentos</option>
+                            <option value="hogar">Hogar</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Precio</label>
+                            <input type="number" id="product-price" step="0.01" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Stock</label>
+                            <input type="number" id="product-stock" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Descripción</label>
+                        <textarea id="product-description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" id="cancel-product" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Agregar Cliente</h3>
+                <button id="close-customer-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="customer-form">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre Completo</label>
+                        <input type="text" id="customer-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                            <input type="email" id="customer-email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                            <input type="tel" id="customer-phone" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Dirección</label>
+                        <textarea id="customer-address" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" id="cancel-customer" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receipt-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Recibo de Venta</h3>
+                <button id="close-receipt-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="receipt-content" class="bg-gray-50 p-4 rounded-lg mb-4">
+                <!-- Receipt content will be populated here -->
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button id="print-receipt" class="btn-secondary">
+                    <i class="fas fa-print mr-2"></i>Imprimir
+                </button>
+                <button id="download-receipt" class="btn-primary">
+                    <i class="fas fa-download mr-2"></i>Descargar PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(registrationError => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+        
+        // PWA Install Prompt
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install button or notification
+            const installBtn = document.createElement('button');
+            installBtn.innerHTML = '<i class="fas fa-download mr-2"></i>Instalar App';
+            installBtn.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+            installBtn.onclick = () => {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                    document.body.removeChild(installBtn);
+                });
+            };
+            
+            document.body.appendChild(installBtn);
+            
+            setTimeout(() => {
+                if (document.body.contains(installBtn)) {
+                    document.body.removeChild(installBtn);
+                }
+            }, 10000);
+        });
+        
+        // Handle app installed
+        window.addEventListener('appinstalled', () => {
+            console.log('App was installed');
+            deferredPrompt = null;
+        });
+    </script>
+</body>
+</html>

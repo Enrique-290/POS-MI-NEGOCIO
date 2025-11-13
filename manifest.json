@@ -1,0 +1,27 @@
+{
+  "name": "Mi Negocio - Gestión Integral",
+  "short_name": "Mi Negocio",
+  "description": "Aplicación web para la gestión integral de negocios con inventario, ventas y reportes",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2d5a3d",
+  "theme_color": "#2d5a3d",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiMyZDVhM2QiLz4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0zIDRIMThWMjFIM1Y0Wk0xNi41IDE4LjVDMTYuNSAxOS4zMjgyIDE1LjgyODIgMjAgMTUgMjBIOUM4LjE3MTcyIDIwIDcuNSAxOS4zMjgyIDcuNSAxOC41VjYuNUM3LjUgNS42NzE3MiA4LjE3MTcyIDUgOSA1SDE1QzE1LjgyODIgNSAxNi41IDUuNjcxNzIgMTYuNSA2LjVWMTguNVoiLz4KPHBhdGggZD0iTTEwIDEwSDEyVjE4SDEwVjEwWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE0IDEwSDEyVjE4SDE0VjEwWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEwIDZIMTJWNkgxMFY2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTE0IDZIMTJWNkgxNFY2WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cjwvc3ZnPgo=",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iNjQiIGZpbGw9IiMyZDVhM2QiLz4KPHN2ZyB4PSIxMjgiIHk9IjEyOCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPgo8cGF0aCBkPSJNNCA1SDIwVjE5SDRWNVoTMTggMTlWN0g2VjE5SDE4WiIvPgo8cGF0aCBkPSJNMTAgMTNIMTJWMThIMTBWMTNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTQgMTNIMTJWMThIMTRWMTNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTAgN0gxMlY3SDEwVjdaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTQgN0gxMlY3SDE0VjdaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4KPC9zdmc+Cg==",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["business", "productivity", "finance"],
+  "lang": "es",
+  "dir": "ltr",
+  "scope": "/",
+  "prefer_related_applications": false
+}
